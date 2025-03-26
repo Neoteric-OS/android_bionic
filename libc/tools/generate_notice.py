@@ -8,6 +8,8 @@ import re
 import sys
 from typing import Sequence
 
+import utils.transport
+import utils.session
 VERBOSE = False
 
 copyrights = set()
