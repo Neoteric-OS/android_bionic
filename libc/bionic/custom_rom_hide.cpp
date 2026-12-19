@@ -242,10 +242,11 @@ static bool build_path_at(int dirfd, const char* path, char* buf, size_t size) {
 
 bool custom_rom_hide_should_block_at(int dirfd, const char* path) {
   if (!path) return false;
-  // Fast path: almost every lookup is unrelated to the hidden socket, so
-  // avoid the getuid() syscall unless the path could match.
-  if (!strstr(path, kHiddenSocketName)) return false;
+  // Only app processes are subject to hiding. Check this before inspecting the
+  // path so non-app callers with invalid pointers fail in the normal syscall
+  // path instead of faulting in strstr().
   if (!is_app_process()) return false;
+  if (!strstr(path, kHiddenSocketName)) return false;
   if (path[0] == '/') return is_hidden_socket_path(path);
 
   char full_path[512];
