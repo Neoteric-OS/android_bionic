@@ -37,11 +37,11 @@
 extern "C" ssize_t __readlinkat(int, const char*, char*, size_t);
 
 ssize_t readlink(const char* path, char* buf, size_t size) {
-  if (custom_rom_hide_should_block_at(AT_FDCWD, path)) {
+  if (custom_rom_hide_should_block(path)) {
     errno = ENOENT;
     return -1;
   }
-  return __readlinkat(AT_FDCWD, path, buf, size);
+  return readlinkat(AT_FDCWD, path, buf, size);
 }
 
 ssize_t readlinkat(int dirfd, const char* path, char* buf, size_t size) {
@@ -49,5 +49,7 @@ ssize_t readlinkat(int dirfd, const char* path, char* buf, size_t size) {
     errno = ENOENT;
     return -1;
   }
-  return __readlinkat(dirfd, path, buf, size);
+
+  ssize_t ret = __readlinkat(dirfd, path, buf, size);
+  return custom_rom_hide_readlinkat_post(dirfd, path, buf, size, ret);
 }

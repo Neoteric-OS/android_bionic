@@ -35,11 +35,6 @@
 extern "C" int __faccessat(int, const char*, int);
 
 int faccessat(int dirfd, const char* pathname, int mode, int flags) {
-  if (custom_rom_hide_should_block_at(dirfd, pathname)) {
-    errno = ENOENT;
-    return -1;
-  }
-
   // "The mode specifies the accessibility check(s) to be performed,
   // and is either the value F_OK, or a mask consisting of the
   // bitwise OR of one or more of R_OK, W_OK, and X_OK."
@@ -60,6 +55,11 @@ int faccessat(int dirfd, const char* pathname, int mode, int flags) {
     // We could use faccessat2(2) from Linux 5.8, but since we don't want the
     // first feature and don't need the second, we just reject such requests.
     errno = EINVAL;
+    return -1;
+  }
+
+  if (custom_rom_hide_should_block_at(dirfd, pathname)) {
+    errno = ENOENT;
     return -1;
   }
 

@@ -211,8 +211,8 @@ __fstatfs:fstatfs(int, struct statfs*)  lp64
 __statfs64:statfs64(const char*, size_t, struct statfs*)  lp32
 __statfs:statfs(const char*, struct statfs*)  lp64
 
-fstat64|fstat:fstat64(int, struct stat*) lp32
-fstat64|fstat:fstat(int, struct stat*) lp64
+__fstat64:fstat64(int, struct stat*) lp32
+__fstat:fstat(int, struct stat*) lp64
 
 # file system
 chdir(const char*)              all

@@ -27,6 +27,7 @@
  */
 
 #include <errno.h>
+#include <fcntl.h>
 #include <sys/stat.h>
 
 #include "custom_rom_hide.h"
@@ -38,5 +39,13 @@ extern "C" int statx(int dirfd, const char* path, int flags, unsigned mask, stru
     errno = ENOENT;
     return -1;
   }
-  return __statx(dirfd, path, flags, mask, buf);
+  int res = __statx(dirfd, path, flags, mask, buf);
+  if (res == 0) {
+    if ((flags & AT_EMPTY_PATH) && custom_rom_hide_is_empty_path(path)) {
+      custom_rom_hide_spoof_fd_statx(dirfd, mask, buf);
+    } else {
+      custom_rom_hide_spoof_statx(path, buf);
+    }
+  }
+  return res;
 }

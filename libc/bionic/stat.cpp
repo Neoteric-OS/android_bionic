@@ -31,6 +31,27 @@
 #include <sys/types.h>
 #include <unistd.h>
 
+#include "custom_rom_hide.h"
+
+#if defined(__LP64__)
+extern "C" int __fstat(int, struct stat*);
+#else
+extern "C" int __fstat64(int, struct stat*);
+#endif
+
+int fstat(int fd, struct stat* sb) {
+#if defined(__LP64__)
+  int res = __fstat(fd, sb);
+#else
+  int res = __fstat64(fd, sb);
+#endif
+  if (res == 0) {
+    custom_rom_hide_spoof_fd_stat(fd, sb);
+  }
+  return res;
+}
+__strong_alias(fstat64, fstat);
+
 int stat(const char* path, struct stat* sb) {
   return fstatat(AT_FDCWD, path, sb, 0);
 }
